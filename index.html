@@ -508,7 +508,7 @@
   </footer>
 
 </div>
-<div class="brand-bar brand-bottom"><span>Sources: Jobindex and LinkedIn</span><span>[updated weekly]</span></div>
+<div class="brand-bar brand-bottom"><span>Sources: Jobindex and LinkedIn</span><span id="lastUpdate">[updated weekly]</span></div>
 
 <script id="tracker-data" type="application/json">[
   {
@@ -15999,7 +15999,9 @@
 
     var roundNote = 'Data collected ' + rangeLabel + '.';
     var fn = document.getElementById('footerNote');
-    fn.textContent = roundNote + ' ' + fn.textContent.replace(' Updated as new postings are added.', '') + ' [updated weekly - last update: ' + fmt(maxD) + ']';
+    fn.textContent = roundNote + ' ' + fn.textContent.replace(' Updated as new postings are added.', '');
+    var lu = document.getElementById('lastUpdate');
+    if(lu) lu.textContent = '[updated weekly - last update: ' + fmt(maxD) + ']';
   })();
 
 
