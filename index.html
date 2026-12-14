@@ -16105,7 +16105,7 @@
   // ---------- cross-filtering (Nat, 2026-12-07) ----------
   // Every filter applies to all charts and KPI tiles. Each chart ignores its own dimension, so the
   // selected item stays visible (highlighted) and the rest are greyed. Search text is table-only.
-  // The default "Last 7 days" date is table-only and drops as soon as any other filter is chosen.
+  // The default last-full-week date is table-only and drops as soon as any other filter is chosen.
   var dateIsDefault = true;
   var cityView = 'map', roleSkillSel = null, repostOpen = false, employersOpen = false;
   function passes(r, ex, forTable){
@@ -16244,11 +16244,11 @@
   // Salary (stated): share of all unique postings (Nat, 2026-12-07: ads before Dec practically never stated pay).
   var salaryBase = records;
   var salaryStated = salaryBase.filter(function(r){ return val(r,'Salary (stated)'); }).length;
-  // Pace (Nat, 2026-12-07): new postings in the last 7 days vs the 7 days before (same window as the table default),
+  // Pace (Nat, 2026-12-07): new postings in the last full ISO week by Date Posted vs the week before (same as the table default),
   // weekly trend by Date Posted since collection started (full weeks only), roles posted more than once.
   var paceRecs = dataFor('date');
-  var newNow = paceRecs.filter(function(r){ return dateMatch(r, 'L7'); }).length;
-  var newPrev = paceRecs.filter(function(r){ var v = val(r, DP); if(!v) return false; var dd = anchorDay - dayNum(v); return dd >= 7 && dd < 14; }).length;
+  var newNow = paceRecs.filter(function(r){ return dateMatch(r, LAST_WEEK.key); }).length;
+  var newPrev = paceRecs.filter(function(r){ return dateMatch(r, PREV_WEEK.key); }).length;
   var arrow = newNow > newPrev ? '↑' : newNow < newPrev ? '↓' : '→';
   var startWeek = isoWeek('2026-09-01').key;
   var wk = {};
@@ -16287,7 +16287,7 @@
     {label:'Volume & pace', cls:'g-pace', tiles:[
       {label:'HR job postings', value:shownN, sub: shownN !== ALL_TOTAL ? 'of ' + ALL_TOTAL + ' in total (filtered)' : 'a job on both sites counts once'},
       {label:'Employers', value:uniqueCompanies, sub:'different companies hiring'},
-      {label:'New this week', value:newNow, sub:'posted in the last 7 days', dateTile:true},
+      {label:'New last week', value:newNow, sub:'posted ' + LAST_WEEK_LABEL.replace('Week ' + LAST_WEEK.w + ' · ', '') + ' (week ' + LAST_WEEK.w + ', Mon–Sun)', dateTile:true},
       {label:'Postings per week', value:sparkline(weeks), spark:true, sub:'since September · ' + avgWeek + ' a week on average', wide:true},
       {label:'Posted more than once', value:repostedN, sub:'roles published again: hard to fill, or building a pipeline', jump:'card-repost'}
     ]},
@@ -16310,15 +16310,15 @@
     box.appendChild(grid);
     g.tiles.forEach(function(k){
       var tile = document.createElement('div');
-      var isActive = (k.filter && activeFilters[k.filter[0]] === k.filter[1]) || (k.dateTile && activeFilters.date === 'L7' && !dateIsDefault);
+      var isActive = (k.filter && activeFilters[k.filter[0]] === k.filter[1]) || (k.dateTile && activeFilters.date === LAST_WEEK.key && !dateIsDefault);
       tile.className = 'kpi-tile' + (k.wide ? ' wide' : '') + (k.filter || k.jump || k.dateTile ? ' clickable' : '') + (isActive ? ' active' : '');
       tile.innerHTML = '<span class="kpi-label">'+k.label+'</span>'+
         '<span class="kpi-value'+(k.textValue ? ' text' : '')+(k.spark ? ' spark' : '')+'">'+k.value+'</span>'+
         '<span class="kpi-sub">'+k.sub+'</span>' + (k.filter || k.dateTile ? '<span class="kpi-hint">click to filter</span>' : k.jump ? '<span class="kpi-hint">click to see the list</span>' : '');
       if(k.filter){ tile.addEventListener('click', function(){ quickFilter(k.filter[0], k.filter[1], tile); }); }
       if(k.dateTile){ tile.addEventListener('click', function(){
-        if(activeFilters.date === 'L7' && !dateIsDefault){ activeFilters.date = null; selDate.value = ''; }
-        else { activeFilters.date = 'L7'; selDate.value = 'L7'; }
+        if(activeFilters.date === LAST_WEEK.key && !dateIsDefault){ activeFilters.date = null; selDate.value = ''; }
+        else { activeFilters.date = LAST_WEEK.key; selDate.value = LAST_WEEK.key; }
         dateIsDefault = false; applyFilters();
       }); }
       if(k.jump){ tile.addEventListener('click', function(){ var s3 = document.getElementById(k.jump); if(s3) s3.scrollIntoView({behavior:'smooth', block:'start'}); }); }
@@ -17101,6 +17101,15 @@
   function dm(d){ return d.getUTCDate() + ' ' + MONTHS[d.getUTCMonth()]; }
   var anchorDay = dayNum(uniqDates[uniqDates.length-1]);
   var anchorLabel = dm(new Date(anchorDay*86400000));
+  // Weeks by Date Posted (Nat, 2026-12-14): default = last FULL ISO week (Mon-Sun) up to the newest Date Added.
+  // The scrape runs Monday morning, so on a Monday this is the week that just ended.
+  var LAST_WEEK = (function(){
+    var a = new Date(anchorDay*86400000), wd = a.getUTCDay() || 7;
+    var sun = wd === 7 ? anchorDay : anchorDay - wd;
+    return isoWeek(new Date(sun*86400000).toISOString().slice(0,10));
+  })();
+  var PREV_WEEK = isoWeek(new Date(LAST_WEEK.mon.getTime() - 86400000).toISOString().slice(0,10));
+  var LAST_WEEK_LABEL = 'Week ' + LAST_WEEK.w + ' · ' + dm(LAST_WEEK.mon) + '–' + dm(new Date(LAST_WEEK.mon.getTime() + 6*86400000));
   function dateMatch(r, f){
     var v = val(r, DP);
     if(!v) return false;
@@ -17108,9 +17117,6 @@
     return isoWeek(v).key === f;
   }
   (function(){
-    [['L7','Last 7 days (to ' + anchorLabel + ')'], ['L14','Last 14 days'], ['L30','Last 30 days']].forEach(function(o){
-      var el = document.createElement('option'); el.value = o[0]; el.textContent = o[1]; selDate.appendChild(el);
-    });
     var weeks = {};
     records.forEach(function(r){ var v = val(r, DP); if(!v) return; var k = isoWeek(v); (weeks[k.key] = weeks[k.key] || {info:k, n:0}).n++; });
     var keys = Object.keys(weeks).sort().reverse();
@@ -17123,7 +17129,7 @@
     });
     selDate.appendChild(grp);
     // Default: newest week only (Nat, 2026-12-07). Clear filters shows all dates.
-    selDate.value = 'L7'; activeFilters.date = 'L7';
+    selDate.value = LAST_WEEK.key; activeFilters.date = LAST_WEEK.key;
   })();
 
   // City filter, multi-select (Nat, 2026-12-07): a posting matches if any of its cities is ticked.
@@ -17210,9 +17216,9 @@
     var baseN = document.getElementById('showAll').checked ? allRecords.length : total;
     var shown = Math.min(rowLimit, rows.length);
     resultCount.textContent = 'Showing ' + shown + ' of ' + rows.length + (rows.length !== baseN ? ' matching (' + baseN + ' in total)' : '');
-    // Default view (Nat, 2026-12-07): table only shows the last 7 days; said here, not in the global filter bar.
+    // Default view (Nat, 2026-12-07): table only shows the last full week; said here, not in the global filter bar.
     if(dateIsDefault && activeFilters.date){
-      resultCount.textContent = 'Latest postings · last 7 days · ' + rows.length + ' postings ';
+      resultCount.textContent = 'Latest postings · posted ' + LAST_WEEK_LABEL + ' · ' + rows.length + ' postings ';
       var ab = document.createElement('button'); ab.type = 'button'; ab.className = 'chip-clear'; ab.textContent = 'Show all dates';
       ab.addEventListener('click', function(){ dropFilter('date'); dateIsDefault = false; applyFilters(); });
       resultCount.appendChild(ab);
