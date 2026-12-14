@@ -16287,7 +16287,7 @@
     {label:'Volume & pace', cls:'g-pace', tiles:[
       {label:'HR job postings', value:shownN, sub: shownN !== ALL_TOTAL ? 'of ' + ALL_TOTAL + ' in total (filtered)' : 'a job on both sites counts once'},
       {label:'Employers', value:uniqueCompanies, sub:'different companies hiring'},
-      {label:'New last week', value:newNow, sub:'posted ' + LAST_WEEK_LABEL.replace('Week ' + LAST_WEEK.w + ' · ', '') + ' (week ' + LAST_WEEK.w + ', Mon–Sun)', dateTile:true},
+      {label:'New last week', value:newNow, sub:'posted week ' + LAST_WEEK.w, dateTile:true},
       {label:'Postings per week', value:sparkline(weeks), spark:true, sub:'since September · ' + avgWeek + ' a week on average', wide:true},
       {label:'Posted more than once', value:repostedN, sub:'roles published again: hard to fill, or building a pipeline', jump:'card-repost'}
     ]},
