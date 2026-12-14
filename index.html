@@ -15995,7 +15995,7 @@
     var onBoth = records.filter(function(r){ return val(r,'Seen on') === 'Both'; }).length;
     var onJI = records.filter(function(r){ var s = val(r,'Seen on') || val(r,'Source'); return s === 'Both' || s === 'Jobindex'; }).length;
     var onLI = records.filter(function(r){ var s = val(r,'Seen on') || val(r,'Source'); return s === 'Both' || s === 'LinkedIn'; }).length;
-    document.getElementById('sourceNote').textContent = records.length + ' unique postings · Jobindex ' + onJI + ' - LinkedIn ' + onLI;
+    document.getElementById('sourceNote').textContent = records.length + ' unique postings · seen on Jobindex (' + onJI + ') and LinkedIn (' + onLI + ')';
 
     var roundNote = 'Data collected ' + rangeLabel + '.';
     var fn = document.getElementById('footerNote');
