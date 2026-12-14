@@ -15990,21 +15990,16 @@
     var lastSun = new Date((mxDay - mxWd) * 86400000).toISOString().slice(0,10);
     if(uniqDates.length > 1){ rangeLabel = '1 Sep–' + fmt(lastSun); }
     document.getElementById('snapshotBadge').textContent = uniqDates.length > 1 ? ('Collected ' + rangeLabel) : ('Snapshot · ' + rangeLabel);
-    var upd = document.createElement('span');
-    upd.className = 'badge'; upd.id = 'updatedBadge';
-    upd.style.cssText = 'background:transparent;border:1px solid var(--accent-soft);margin-left:6px';
-    upd.textContent = 'Updated ' + fmt(maxD, false);
-    document.getElementById('snapshotBadge').insertAdjacentElement('afterend', upd);
 
     // Per portal (Nat, 2026-12-14): unique postings seen on each portal incl. ones on both ("Seen on" = Jobindex / LinkedIn / Both).
     var onBoth = records.filter(function(r){ return val(r,'Seen on') === 'Both'; }).length;
     var onJI = records.filter(function(r){ var s = val(r,'Seen on') || val(r,'Source'); return s === 'Both' || s === 'Jobindex'; }).length;
     var onLI = records.filter(function(r){ var s = val(r,'Seen on') || val(r,'Source'); return s === 'Both' || s === 'LinkedIn'; }).length;
-    document.getElementById('sourceNote').textContent = records.length + ' unique postings · on Jobindex ' + onJI + ' · on LinkedIn ' + onLI + ' · on both ' + onBoth;
+    document.getElementById('sourceNote').textContent = records.length + ' unique postings · Jobindex ' + onJI + ' - LinkedIn ' + onLI;
 
     var roundNote = 'Data collected ' + rangeLabel + '.';
     var fn = document.getElementById('footerNote');
-    fn.textContent = roundNote + ' ' + fn.textContent;
+    fn.textContent = roundNote + ' ' + fn.textContent.replace(' Updated as new postings are added.', '') + ' [updated weekly - last update: ' + fmt(maxD) + ']';
   })();
 
 
