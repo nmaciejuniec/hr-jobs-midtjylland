@@ -16241,7 +16241,9 @@
   var englishOnly = langCounts['English']||0;
   var remoteCounts = countBy(records, normRemote);
   var flexible = (remoteCounts['Hybrid']||0) + (remoteCounts['Remote']||0);
-  var flexPct = Math.round(flexible/total*100);
+  // Hybrid or remote (Nat, 2026-12-15): share of postings that STATE a work setup; postings that don't say are left out of the base.
+  var setupStated = flexible + (remoteCounts['On-site']||0);
+  var flexPct = setupStated ? Math.round(flexible/setupStated*100) : 0;
   var rolePairsForKpi = toSortedPairs(countBy(records, normRole));
   var topRoleCount = rolePairsForKpi.length ? rolePairsForKpi[0][1] : 0;
   var topRolePairs = rolePairsForKpi.filter(function(p){ return p[1] === topRoleCount; });
@@ -16327,7 +16329,7 @@
     {label:'Roles, pay & work setup', cls:'g-roles', tiles:[
       {label:'Most common role', filter:topRolePairs.length === 1 ? ['role', topRolePairs[0][0]] : null, value:esc(topRoleNames || '–'), textValue:true, sub:topRoleSum+' postings ('+topRolePct+'%)'},
       {label:'Salary range stated', filter:['salary',true], value:salaryStated, sub:'of ' + salaryBase.length + ' postings (' + (salaryBase.length ? Math.round(salaryStated/salaryBase.length*100) : 0) + '%)'},
-      {label:'Hybrid or remote', value:flexPct+'%', sub:'of postings'}
+      {label:'Hybrid or remote', value:flexPct+'%', sub:'of ' + setupStated + ' postings that state a work setup · ' + (shownN - setupStated) + ' don’t say'}
     ]}
   ];
   var kpiRow = document.getElementById('kpiRow');
