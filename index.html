@@ -16274,18 +16274,38 @@
   })();
   function sparkline(ws){
     if(ws.length < 2) return '';
-    var W = 220, H = 44, max = Math.max.apply(null, ws.map(function(x){ return x.n; })) || 1;
+    // Option 2 (Nat, 2026-12-15): count above each point, week numbers (no "W") under the axis, "week" caption.
+    var W = 220, H = 44, PAD = 16, max = Math.max.apply(null, ws.map(function(x){ return x.n; })) || 1;
     var pts = ws.map(function(x, i){ return [(i/(ws.length-1))*(W-6)+3, H-4-(x.n/max)*(H-10)]; });
     var path = pts.map(function(p, i){ return (i ? 'L' : 'M') + p[0].toFixed(1) + ',' + p[1].toFixed(1); }).join('');
     var last = pts[pts.length-1];
     var title = ws.map(function(x){ return 'Week of ' + dm(x.mon) + ': ' + x.n; }).join('\n');
-    return '<svg class="kpi-spark" viewBox="0 0 ' + W + ' ' + H + '" preserveAspectRatio="none" role="img" aria-label="Postings per week"><title>' + esc(title) + '</title>' +
+    function pct(p){ return (p[0]/W*100).toFixed(2) + '%'; }
+    var nums = '', dots = '', wks = '';
+    ws.forEach(function(x, i){
+      var p = pts[i], isLast = i === ws.length-1, tip = ' title="Week of ' + dm(x.mon) + ': ' + x.n + '"';
+      nums += '<span class="spark-n' + (isLast ? ' last' : '') + '" style="left:' + pct(p) + ';top:' + (p[1] + PAD - 17).toFixed(1) + 'px"' + tip + '>' + x.n + '</span>';
+      dots += '<span class="spark-dot' + (isLast ? ' last' : '') + '" style="left:' + pct(p) + ';top:' + (p[1] + PAD).toFixed(1) + 'px"></span>';
+      wks += '<span style="left:' + pct(p) + '"' + tip + '>' + isoWeek(x.mon.toISOString().slice(0,10)).w + '</span>';
+    });
+    return '<span class="spark-wrap"><svg class="kpi-spark" viewBox="0 0 ' + W + ' ' + H + '" preserveAspectRatio="none" role="img" aria-label="Postings per week"><title>' + esc(title) + '</title>' +
       '<path d="' + path + 'L' + last[0].toFixed(1) + ',' + H + 'L3,' + H + 'Z" class="spark-area"/>' +
-      '<path d="' + path + '" class="spark-line"/></svg>' +
-      // Numbers per week under the line (Nat, 2026-12-08): evenly spaced like the points.
-      '<span class="spark-nums">' + ws.map(function(x, i){ return '<span' + (i === ws.length-1 ? ' class="last"' : '') + ' title="Week of ' + dm(x.mon) + '">' + x.n + '</span>'; }).join('') + '</span>' +
-      '<span class="spark-nums spark-weeks">' + ws.map(function(x){ return '<span title="Week of ' + dm(x.mon) + '">W' + isoWeek(x.mon.toISOString().slice(0,10)).w + '</span>'; }).join('') + '</span>';
+      '<path d="' + path + '" class="spark-line"/></svg>' + dots + nums + '</span>' +
+      '<span class="spark-axis">' + wks + '</span><span class="spark-cap">week</span>';
   }
+  // Sparkline layout (2026-12-15)
+  (function(){
+    var st = document.createElement('style');
+    st.textContent = '.spark-wrap{position:relative; display:block; padding-top:16px;}' +
+      '.spark-n{position:absolute; transform:translateX(-50%); font-family:"Space Grotesk",sans-serif; font-size:0.64rem; font-weight:500; line-height:1; color:var(--text-secondary); font-variant-numeric:tabular-nums; white-space:nowrap;}' +
+      '.spark-n.last{color:var(--accent); font-weight:700;}' +
+      '.spark-dot{position:absolute; width:4px; height:4px; margin:-2px 0 0 -2px; border-radius:50%; background:var(--accent);}' +
+      '.spark-dot.last{width:7px; height:7px; margin:-3.5px 0 0 -3.5px;}' +
+      '.spark-axis{position:relative; display:block; height:12px; margin-top:3px; font-family:"Space Grotesk",sans-serif; font-size:0.58rem; color:var(--muted); font-variant-numeric:tabular-nums;}' +
+      '.spark-axis span{position:absolute; transform:translateX(-50%); line-height:12px;}' +
+      '.spark-cap{display:block; text-align:right; font-family:"Space Grotesk",sans-serif; font-size:0.56rem; color:var(--muted); letter-spacing:0.08em; text-transform:uppercase; margin-top:1px;}';
+    document.head.appendChild(st);
+  })();
   var avgWeek = weeks.length ? Math.round(weeks.reduce(function(s2, x){ return s2 + x.n; }, 0) / weeks.length) : 0;
   var keysInK = {};
   dataFor('dedup').forEach(function(r){ var k = val(r, 'Dedup Key'); if(k) keysInK[k] = 1; });
