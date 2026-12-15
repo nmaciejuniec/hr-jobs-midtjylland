@@ -1,0 +1,36 @@
+Column,Field,Kind,Type,Allowed values,Definition,Rule version
+A,(helper),Calculated (formula),,,Helper column for the sheet (copy of Company Name); not used in analysis.,
+B,(helper),Calculated (formula),,,Helper column for the sheet (copy of Date Posted); not used in analysis.,
+C,ID,Calculated (formula),Integer,,"Row number, starting at 1.",
+D,Date Added,Entered (weekly collection or intake form),Date,,Day the row was collected.,
+E,Source,Entered (weekly collection or intake form),Category,Jobindex; LinkedIn,Portal where this row was found.,
+F,Job URL,Entered (weekly collection or intake form),URL,,"Employer's own job page, tracking parameters removed; portal link only with JOBINDEX-ONLY or EMPLOYER LINK UNAVAILABLE in Notes.",v2.18
+G,Job Title (English),Entered (weekly collection or intake form),Text,,"Close, word-for-word English translation of Job Title (Original); employer, unit and place names untranslated; ' (Maternity Cover)' appended for maternity/parental covers.",v2.32
+H,Role Category,Entered (weekly collection or intake form),Category,HRBP / Generalist; Talent Acquisition; L&D / Training; Compensation & Benefits; HR Operations / Admin; HR Analytics / Reporting; HR Manager / Lead; HR Director / Head of HR; Employee Experience; HRIS / Systems; Payroll; Employee Relations / HR Legal; Health & Safety / Work Environment; Workforce Scheduling / Staffing; HR Internship / Student,"HR function of the role, by a 9-step decision order where duties beat a generic title. Empty + NEW CATEGORY? flag when nothing fits.",v2.22
+I,Seniority – Stated,Entered (weekly collection or intake form),Text,,Experience requirement as written in the posting (translated). Empty if not stated.,
+J,Seniority – Inferred,Entered (weekly collection or intake form),Category,Junior; Mid-level; Senior; Lead; Manager; Director; Unclear,Level judged from the posting text only (leadership > years > title word > scope). Portal level labels never decide.,v2.34
+K,City,Entered (weekly collection or intake form),Category,Municipality name; Remote; Nationwide; region name,"Municipality (kommune) of the workplace, not the town. Unsure -> town + CHECK KOMMUNE at the start of Notes.",
+L,Region,Entered (weekly collection or intake form),Category,Midtjylland; Nationwide,Nationwide for City = Remote or Nationwide.,
+M,Remote Policy,Entered (weekly collection or intake form),Category,On-site; Hybrid; Remote; (empty),Hybrid only for a stated regular work-from-home pattern; ad hoc home working -> On-site; empty if not mentioned. Ad text beats the LinkedIn workplace label.,v2.31
+N,Company Name,Entered (weekly collection or intake form),Text,,"Actual employer, short brand name, no legal form. Region, group and recruitment-agency rules apply.",
+O,Sector / Industry,Entered (weekly collection or intake form),Category,"Retail & Consumer Goods; Manufacturing & Industry; Healthcare & Life Sciences; Financial Services; IT & Technology; Construction & Real Estate; Transport & Logistics; Public Sector / Government; Education; Energy & Utilities; Professional Services (Consulting, Legal, Accounting); Hospitality & Tourism; Agriculture & Food Production; Media & Communications; Non-profit / NGO; Other",Employer's sector. Region Midtjylland: judged by the unit the role belongs to.,v2.35
+P,Organisation Type,Entered (weekly collection or intake form),Category,Private company; Public sector; NGO,,
+Q,Company Size,Entered (weekly collection or intake form),Category,Micro (<10 employees); Small (10-49 employees); Medium (50-249 employees); Large (250+ employees),"EU SME size bands, from CVR register or company page; never an exact headcount.",
+R,Language – JD Written In,Entered (weekly collection or intake form),Category,Danish; English; Bilingual; Swedish,Language of the posting text.,
+S,Language – Stated Req.,Entered (weekly collection or intake form),Text,,Language requirements as written in the posting (translated). Source of the dashboard's Danish language status (required / a plus / not stated).,
+T,Language – Assumed Req.,Entered (weekly collection or intake form),Category,Danish; English; Bilingual; Swedish,Working language implied by the posting: defaults to the posting's language; Bilingual only when the posting explicitly brings in the other language.,
+U,Key Skills (free text),Entered (weekly collection or intake form),"Text, ';'-separated",,"Skills and competencies named in the posting, in English. Matched to SKILLS_REF.",
+V,Tools / Systems,Entered (weekly collection or intake form),"Text, ';'-separated",,"Named systems (e.g. SAP SuccessFactors, Workday). Matched to SKILLS_REF.",
+W,Certifications Req.,Entered (weekly collection or intake form),Text,,Required certifications. Empty if none.,
+X,Employment Type,Entered (weekly collection or intake form),Category,Full-time; Part-time; Temporary; Student job; Volunteer; Freelance / Consultant; (empty),Empty if not stated (full-time never assumed). Maternity covers -> Temporary; internships -> Student job; unpaid volunteer roles -> Volunteer.,v2.37
+Y,Date Posted (if shown),Entered (weekly collection or intake form),Date,,Date the posting appeared on the portal: Jobindex 'PUBLISHED' date on the results card; LinkedIn posting date. Never the employer page's date. Mandatory for every posting. Basis for weekly counts.,v2.36
+Z,Notes / JD Summary,Entered (weekly collection or intake form),Text,,"1-2 sentence summary, flags first in fixed order: CHECK HR ROLE, CHECK KOMMUNE, NEW CATEGORY?, AGENCY, Unit, ARCHIVED, JOBINDEX-ONLY / EMPLOYER LINK UNAVAILABLE; 'Also possible from' at the end.",v2.38
+AA,Job Title (Original),Entered (weekly collection or intake form),Text,,"Headline exactly as in the posting, original language. Part of the Dedup Key.",v2.10
+AB,Salary (stated),Entered (weekly collection or intake form),Text,,"Only a concrete figure or range in numbers, format '<min>-<max> <currency>/<period>'. Vague wording -> empty.",v2.29
+AC,Portal URL,Entered (weekly collection or intake form),URL,jobindex.dk/vis-job/h…|r…; linkedin.com/jobs/view/<n>/,Posting on the portal (keeps the text after the posting closes). Required since 2026-12-10.,v2.33
+AD,Dedup Key,Calculated (formula),Text,,lower(Company Name | Job Title (Original) | City); English title if the original is empty. = 'same role'.,
+AE,Repost Status,Calculated (formula),Category,New; Repost; Cross-post; Refresh; Duplicate,"Status Override if filled; else Duplicate (same Job ID Key + portal + Date Posted), Cross-post (first time on this portal, seen on the other), Refresh (same Job ID Key again), Repost (same Dedup Key, new listing), New. Unique posting = New or Repost.",v2.27
+AF,Job ID Key,Calculated (formula),Text,,"First 6+ digit number in Job URL, else the whole URL in lower case. = 'same listing'.",
+AG,Seen on,Calculated (formula),Category,Jobindex; LinkedIn; Both,Both if the same Dedup Key or Job ID Key appears with the other Source anywhere in the tracker.,
+AH,Maternity Cover,Calculated (formula),Category,Yes; (empty),"Yes if the English or original title contains 'maternity', 'parental' or 'barsel'.",
+AI,Status Override,Manual,Category,New; Repost; Cross-post; Refresh; Duplicate,Set by hand after the audit when the formula cannot see that two rows are the same job (e.g. reworded title). Always wins.,
